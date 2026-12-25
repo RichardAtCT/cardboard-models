@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cardboard models</title>
+<meta name="description" content="Pick a cardboard model, print the A4 template, cut it out and build it. Free, with no sign-up.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d8342b'/%3E%3Cpath d='M16 4l3.6 7.6 8.4 1.1-6.100 5.800 1.500 8.300L16 22.800 8.600 26.800l1.500-8.300L4 12.700l8.400-1.100z' fill='%23d6a66a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/londrina-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="gallery">
+  <header>
+    <h1>Cardboard models</h1>
+    <p>Pick one, print it on A4, cut it out and build it.</p>
+    <fieldset class="filter" id="filter">
+      <legend class="hide">Show</legend>
+      <label><input type="radio" name="kind" value="all" checked><span>Everything</span></label>
+      <label><input type="radio" name="kind" value="stack"><span>Glue in layers</span></label>
+      <label><input type="radio" name="kind" value="slot"><span>Slide together</span></label>
+      <label><input type="radio" name="kind" value="flat"><span>Flat shapes</span></label>
+    </fieldset>
+  </header>
+  <div class="grid" id="grid"></div>
+  <noscript><p class="pad">This page needs JavaScript to show the models.</p></noscript>
+</main>
+<main id="model" hidden>
+  <div class="stage" id="stage">
+    <a class="back" href="#">All models</a>
+    <canvas id="view" tabindex="0" role="img"></canvas>
+    <label class="apart" id="apart"><span>Pull it apart</span><input type="range" id="gap" min="0" max="1" step="0.01" value="0"></label>
+  </div>
+  <div class="side">
+    <h1 id="name" tabindex="-1"></h1>
+    <fieldset class="sizes"><legend>Size</legend><div id="sizes"></div></fieldset>
+    <fieldset class="thick" id="thickBox"><legend>Cardboard thickness</legend><div id="thick"></div><p>Most delivery boxes are 3 or 4 mm. If you're not sure, leave it on 4.</p></fieldset>
+    <a class="print" id="print" target="_blank" rel="noopener"></a>
+    <p class="after">Opens a PDF. Print it on A4 at 100% (also called Actual size).</p>
+  </div>
+  <section class="how"><h2>How to build it</h2><ol id="steps"></ol></section>
+  <section class="sheets"><h2 id="sheetsTitle"></h2><div id="sheets"></div></section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
