@@ -26,18 +26,39 @@
   <div class="grid" id="grid"></div>
   <noscript><p class="pad">This page needs JavaScript to show the models.</p></noscript>
 </main>
+<main id="draw" hidden>
+  <div class="stage easel">
+    <a class="back" href="#">All models</a>
+    <div class="paper"><canvas id="paper" width="280" height="280" role="img" aria-label="Drawing area. Draw with a finger or a mouse."></canvas><p id="hint">Draw here</p></div>
+  </div>
+  <div class="side">
+    <h1 tabindex="-1" id="drawTitle">Draw your own</h1>
+    <p>Draw around a shape. When the line joins up, it fills itself in.</p>
+    <div class="tools">
+      <label><input type="radio" name="tool" value="draw" checked><span>Draw</span></label>
+      <label><input type="radio" name="tool" value="erase"><span>Rub out</span></label>
+      <label><input type="checkbox" id="twin"><span>Mirror</span></label>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="clear">Start again</button>
+    </div>
+    <p class="note" id="note" role="status"></p>
+    <button type="button" class="print" id="make">Make it 3D</button>
+  </div>
+</main>
 <main id="model" hidden>
   <div class="stage" id="stage">
-    <a class="back" href="#">All models</a>
+    <a class="back" id="back" href="#">All models</a>
     <canvas id="view" tabindex="0" role="img"></canvas>
     <label class="apart" id="apart"><span>Pull it apart</span><input type="range" id="gap" min="0" max="1" step="0.01" value="0"></label>
   </div>
   <div class="side">
     <h1 id="name" tabindex="-1"></h1>
+    <div class="word" id="wordBox"><label for="word">Type a name or number</label><input id="word" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><label class="check"><input type="checkbox" id="caps"><span>All capitals</span></label></div>
+    <fieldset class="thick" id="styleBox"><legend id="styleTitle"></legend><div id="style"></div></fieldset>
     <fieldset class="sizes"><legend>Size</legend><div id="sizes"></div></fieldset>
-    <fieldset class="thick" id="thickBox"><legend>Cardboard thickness</legend><div id="thick"></div><p>Most delivery boxes are 3 or 4 mm. If you're not sure, leave it on 4.</p></fieldset>
+    <fieldset class="thick" id="thickBox"><legend>Cardboard thickness</legend><div id="thick"></div><p>Many kids' cutters only take up to 3 mm, so check yours. If you're not sure, leave it on 3.</p></fieldset>
     <a class="print" id="print" target="_blank" rel="noopener"></a>
-    <p class="after">Opens a PDF. Print it on A4 at 100% (also called Actual size).</p>
+    <p class="after">Opens a PDF. Print it on A4 at 100% (also called Actual size). <button type="button" id="save" hidden>Save or share it</button></p>
   </div>
   <section class="how"><h2>How to build it</h2><ol id="steps"></ol></section>
   <section class="sheets"><h2 id="sheetsTitle"></h2><div id="sheets"></div></section>

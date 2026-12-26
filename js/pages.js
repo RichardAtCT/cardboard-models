@@ -27,9 +27,9 @@ export function layout(pieces) {
 }
 
 // Where words of a given width (per mm of height) can be largest without touching any of the lines.
-function place(outer, lines, ratio, max, tall = 1, own = null) {
-  const within = (x, y) => inside(outer, x, y) && (!own || inside(own, x, y));
-  const [a, b, c, d] = bbox([outer]); let best = { x: 0, y: 0, h: 0 }; const N = 18, near = (x, y) => { let m = edgeDist(outer, x, y); for (const l of lines) for (const [u, v] of l) m = Math.min(m, Math.hypot(u - x, v - y)); return m; };
+function place(outer, lines, ratio, max, tall = 1, own = null, holes = []) {
+  const within = (x, y) => inside(outer, x, y) && (!own || inside(own, x, y)) && !holes.some(h => inside(h, x, y));
+  const [a, b, c, d] = bbox([outer]); let best = { x: 0, y: 0, h: 0 }; const N = 18, near = (x, y) => { let m = edgeDist(outer, x, y); for (const l of lines) for (const [u, v] of l) m = Math.min(m, Math.hypot(u - x, v - y)); for (const h of holes) m = Math.min(m, edgeDist(h, x, y)); return m; };
   const mid = [(a + c) / 2, (b + d) / 2], pts = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) pts.push([a + (c - a) * i / N, b + (d - b) * j / N]); pts.push(roomiest(outer));
   const spots = pts.filter(p => within(p[0], p[1])).map(p => [p[0], p[1], near(p[0], p[1])]).sort((p, q) => q[2] - p[2]);
   const fits = (x, y, h) => { const w = ratio * h / 2 + .8, t = tall * h / 2 + .6, k = Math.max(2, Math.ceil(w / t)); for (let i = 0; i <= k; i++) { const u = x - w + 2 * w * i / k; for (const v of [y - t, y, y + t]) if (!within(u, v) || near(u, v) < .5) return false; } return true; };
@@ -46,16 +46,17 @@ export function draw(pieces, title, note) {
     text('This line must measure 10 cm. If not, print again at 100%.', M, 28.6, 3.3);
     line([[126, 20.5], [140, 20.5]], CUT, .7); text('Cut on the solid blue line', 143, 21.6, 3.3);
     if (pieces.some(p => p.guides.length)) { line([[126, 26], [140, 26]], NEXT, .5, { dash: [2.4, 1.6] }); text('Glue the next piece here', 143, 27.1, 3.3); }
+    else if (pieces.some(p => p.inner?.length)) { line([[126, 26], [140, 26]], NEXT, .5, { dash: [2.4, 1.6] }); text('Colour this in, or cut it out', 143, 27.1, 3.3); }
     else if (note) text(note, 126, 27.1, 3.3);
     for (const { piece: p, f } of items) {
       line(map(p.poly, f), CUT, .6, { close: true, cut: p.label });
-      const own = map(p.poly, f), lines = []; let spot = null;
+      const own = map(p.poly, f), lines = [], holes = (p.inner || []).map(h => map(h, f)); let spot = null; for (const h of holes) line(h, NEXT, .4, { close: true, dash: [2.4, 1.6] });
       for (const g of p.guides) for (const l of g.lines) { const q = map(l, f); lines.push(q); line(q, NEXT, .4, { dash: [2.4, 1.6], guide: g.label }); }
       if (p.guides.length > 1) for (const g of p.guides) { const inner = map(g.poly, f), q = place(inner, [own], wide(g.label, 1), 4.2, 1, own); if (q.h > 2) { text(g.label, q.x, q.y + q.h * .36, q.h, { mid: true, color: NEXT, bold: true }); const w = wide(g.label, 1) * q.h / 2; lines.push([[q.x - w, q.y], [q.x, q.y], [q.x + w, q.y]]); } }
       const sub = p.level ? `${p.level} on top, edges level` : p.guides.length === 1 ? `${p.guides[0].label} here` : '';
       if (sub) { const area = p.guides.length ? map(p.guides[0].poly, f) : own, r = Math.max(wide(p.label, 1), wide(sub) * .4), q = place(area, [own], r, 9, 1.75, own); if (q.h >= (p.level ? 5 : 5.6)) spot = { ...q, two: true }; }
-      spot ||= place(own, lines, wide(p.label, 1), 9);
-      if (spot.h < 3) spot = place(own, [], wide(p.label, 1), 9);
+      spot ||= place(own, lines, wide(p.label, 1), 9, 1, null, holes);
+      if (spot.h < 3) spot = place(own, [], wide(p.label, 1), 9, 1, null, holes);
       const { x, y, h, two } = spot; text(p.label, x, y + h * (two ? .08 : .36), h, { mid: true, bold: true, label: true }); if (two) text(sub, x, y + h * .72, h * .4, { mid: true, color: NEXT });
     }
     return out;

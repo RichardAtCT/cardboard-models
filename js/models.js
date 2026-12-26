@@ -38,7 +38,12 @@ export const MODELS = [
   { id: 'fish', name: 'Fish family', kind: 'flat', color: '#cf4510', mm: [120, 180, 240], names: ['Big fish', 'Middle fish', 'Little fish'], tip: 'Draw on eyes and scales, then hang them up so they swim.' },
   { id: 'bunting', name: 'Party flags', kind: 'flat', color: '#6a3fd0', mm: [240, 320, 420], names: ['Flag', 'Flag', 'Flag', 'Flag'], tip: 'Tape the flat ends along a piece of string. Print the page again for a longer line.' },
 ];
-export const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+// Made by the visitor: a finger drawing, and a name.
+export const own = { flat: false, word: [], copies: 1 };
+const DRAWING = { id: 'mine', name: 'My drawing', kind: 'side', own: true, color: '#d62b66', mm: [90, 130, 180], names: ['My drawing'], tip: 'Colour it in, then tape a stick or a thread to the back.' };
+const NAME = { id: 'name', name: 'Names and numbers', kind: 'flat', own: true, color: '#6a3fd0', mm: [60, 90, 130] };
+export const byId = Object.fromEntries([...MODELS, DRAWING, NAME].map(m => [m.id, m]));
+export const kindOf = m => m.id === 'mine' && own.flat ? 'flat' : m.kind;
 export const usesThickness = m => m.kind === 'up' || m.kind === 'slot' || !!m.needsThickness;
 export const pdfName = (m, s, t) => `pdf/${m.id}-${SIZES[s]}${usesThickness(m) ? `-${t}mm` : ''}.pdf`;
 
@@ -67,12 +72,22 @@ function pile(layers, prefix, place) {
   return out;
 }
 
+// Letters stand in a row; copies are cut again and glued behind for thicker letters.
+function spell(size, t) {
+  const out = []; let x = 0;
+  own.word.forEach(({ label, parts }) => { const scaled = parts.map(p => ({ poly: map(p.poly, (a, b) => [a * size, b * size]), inner: p.inner.map(h => map(h, (a, b) => [a * size, b * size])) })), b = bbox(scaled.map(p => p.poly));
+    for (const p of scaled) for (let c = 0; c < own.copies; c++) out.push({ ...p, label, guides: [], layer: c, ...FRONT, o: [x - b[0], 0, c * t], ex: [0, 0, c] });
+    x += b[2] - b[0] + size * .1; });
+  return out;
+}
+
 export function build(id, s, t) {
-  const m = byId[id], size = m.mm[s];
+  const m = byId[id], size = m.mm[s], kind = kindOf(m);
+  if (id === 'name') return spell(size, t);
   if (id === 'discs') { const r = size / 2, w = t / 2, poly = []; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, e = Math.asin(w / r), rot = (x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; poly.push(rot(Math.sqrt(r * r - w * w), -w), rot(r * .62, -w), rot(r * .62, w), rot(Math.sqrt(r * r - w * w), w)); for (let j = 1; j < 10; j++) { const b = a + e + (Math.PI / 3 - 2 * e) * j / 10; poly.push([r * Math.cos(b), r * Math.sin(b)]); } }
     return Array.from({ length: 6 }, (_, i) => ({ poly, label: 'Disc', guides: [], layer: 0, ...FRONT, o: [(i % 3 - 1) * size * 1.12, (.5 - (i / 3 | 0)) * size * 1.12, 0], ex: [0, 0, 0] })); }
 
-  if (m.kind === 'up') {
+  if (kind === 'up') {
     const H = size * m.tall, W = size * m.wide, n = Math.max(4, Math.round(H / t)), L = Array.from({ length: n }, (_, i) => [m.section((i + .5) / n, W, H)]);
     if (m.base) { const b = shapes[m.base][0], B = bbox(b), k = size / (B[2] - B[0]); L.unshift(b.map(p => map(p, (x, y) => [x * k, y * k]))); }
     if (!m.halves) return pile(L, '', i => ({ ...TOP, o: [0, i * t, 0], ex: [0, i, 0] }));
@@ -81,10 +96,10 @@ export function build(id, s, t) {
       ...pile(L.slice(0, mid).reverse().map(l => l.map(mirror)), 'B', i => ({ ...UNDER, o: [0, (mid - i) * t, 0], ex: [0, -i - .7, 0] }))];
   }
 
-  const src = shapes[id], b = bbox(src.flat()), k = size / Math.max(b[2] - b[0], b[3] - b[1]), P = src.map(l => l.map(p => map(p, (x, y) => [x * k, y * k])));
-  if (m.kind === 'side') return [...pile(P, 'A', i => ({ ...FRONT, o: [0, 0, i * t], ex: [0, 0, i + .7] })), ...pile(P.map(l => l.map(mirror)), 'B', i => ({ ...BACK, o: [0, 0, -i * t], ex: [0, 0, -i - .7] }))];
+  const src = kind === 'flat' && m.own ? shapes[id].slice(0, 1) : shapes[id], b = bbox(src.flat()), k = size / Math.max(b[2] - b[0], b[3] - b[1]), P = src.map(l => l.map(p => map(p, (x, y) => [x * k, y * k])));
+  if (kind === 'side') return [...pile(P, 'A', i => ({ ...FRONT, o: [0, 0, i * t], ex: [0, 0, i + .7] })), ...pile(P.map(l => l.map(mirror)), 'B', i => ({ ...BACK, o: [0, 0, -i * t], ex: [0, 0, -i - .7] }))];
 
-  if (m.kind === 'slot') {
+  if (kind === 'slot') {
     const y = m.cross * k, gap = .4, body = P[0][0], piece = (poly, label, pl) => ({ poly, label, guides: [], layer: 0, ...pl });
     if (m.legs) { let p = body; for (const [x] of m.legs) p = slot(p, x * k, t, y + gap, 'bottom'); const leg = slot(P[1][0], 0, t, y - gap, 'top');
       return [piece(p, 'Body', { ...FRONT, o: [0, 0, -t / 2], ex: [0, 1, 0] }), ...m.legs.map(([x, name]) => piece(leg, name, { ...SIDE, o: [x * k - t / 2, 0, 0], ex: [0, -2, 0] }))]; }

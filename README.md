@@ -8,6 +8,13 @@ There are three kinds:
 - **Slide together:** two or three pieces with slots.
 - **Flat shapes:** cut-outs to paint, hang up or build with.
 
+There are also two ways to make your own:
+
+- **Draw your own:** a finger drawing becomes a layered model.
+- **Names and numbers:** typed letters become chunky cut-outs.
+
+Drawings and names stay in the browser. They are never sent anywhere.
+
 No accounts, no tracking and nothing to install. It is a plain static site: open `index.html` through any web server.
 
 ## Printing
@@ -21,8 +28,10 @@ Print on A4 at 100% ("Actual size"). The line at the top of each page should mea
 | `tools/shapes.mjs` | Draws the outlines. Run `npm run shapes` after a change. |
 | `js/models.js` | The list of models, their sizes and how the pieces fit. |
 | `js/pages.js` | Lays the pieces out on A4. |
+| `js/drawing.js`, `js/easel.js` | Turn a finger drawing into layers. |
+| `js/letters.js` | Turns typed letters into outlines. |
 | `tools/build.mjs` | Writes the PDFs and the piece counts. Run `npm run build` after any change to the models. |
-| `tools/check.mjs` | Measures every template: margins, spacing, numbering, guide lines and balance. Run `npm test`. |
+| `tools/check*.mjs` | Measure the templates and a set of random scribbles: margins, spacing, numbering, guide lines and balance. Run `npm test`. |
 
 It needs Node 20 or later and no other packages.
 

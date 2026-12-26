@@ -23,7 +23,7 @@ export function render(canvas, s, { yaw = .6, pitch = .35, apart = 0, zoom = 1 }
       for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.ceil(xs[i] - .5)); x <= Math.min(W - 1, xs[i + 1] - .5); x++) { const z = a[2] + gx * (x + .5 - a[0]) + gy * (yc - a[1]), n = y * W + x; if (z > zb[n]) { zb[n] = z; id[n] = tag; const col = colour(x + .5, yc), o = n * 4; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255; } } } };
   s.pieces.forEach((p, i) => {
     const o = add(add(p.o, p.ex, gap), s.centre, -1), pr = (x, y, z) => { const q = add(add(add(o, p.u, x), p.v, y), p.n, z); return [W / 2 + dot(q, X) * k, H / 2 - dot(q, Y) * k, dot(q, Z) * k]; }, front = dot(p.n, Z) > 0, f = shade(front ? p.n : p.n.map(v => -v)), c = FACE.map(v => Math.min(255, v * f * (i % 2 ? 1.05 : 1)));
-    fill(p.poly.map(([x, y]) => pr(x, y, front ? s.t : 0)), () => c, i * 2 + 1);
+    fill(p.poly.map(([x, y]) => pr(x, y, front ? s.t : 0)), () => c, i * 2 + 1); for (const h of p.inner || []) fill(h.map(([x, y]) => pr(x, y, front ? s.t + .05 : -.05)), () => c.map(v => v * .42), i * 2 + 1);
     let run = 0; const wave = s.t * 1.7;
     for (let a = 0; a < p.poly.length; a++) { const [x0, y0] = p.poly[a], [x1, y1] = p.poly[(a + 1) % p.poly.length], l = Math.hypot(x1 - x0, y1 - y0); if (!l) continue;
       const nx = (y1 - y0) / l, ny = (x0 - x1) / l, n = add([p.u[0] * nx, p.u[1] * nx, p.u[2] * nx], p.v, ny), r0 = run; run += l; if (dot(n, Z) <= 0) continue;

@@ -1,1 +1,1 @@
-{"name":"cardboard-models","private":true,"type":"module","scripts":{"shapes":"node tools/shapes.mjs","build":"node tools/build.mjs","test":"node tools/check.mjs"}}
+{"name":"cardboard-models","private":true,"type":"module","scripts":{"shapes":"node tools/shapes.mjs","build":"node tools/build.mjs","test":"node tools/check.mjs && node tools/check-drawings.mjs"}}
